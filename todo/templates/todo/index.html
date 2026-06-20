@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Tasks</title>
+</head>
+<body>
+    <h1>Tasks</h1>
+    {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+                <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %} 
+    {% if user.is_authenticated %}
+        <p>Welcome, {{ user.username }}!</p>
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit">Logout</button>
+        </form>
+    {% else %}
+        <p><a href="{% url 'login' %}">Login</a> to manage your tasks.</p>
+    {% endif %} 
+    <form method="POST" action="{% url 'create-task' %}">
+        {% csrf_token %}
+        <input type="text" name="title" placeholder="Add a new task..." required>
+        <button type="submit">Add</button>
+    </form>
+
+    <form method="GET" action="{% url 'tasks-list' %}">
+        <input type="text" name="search" placeholder="Search tasks...">
+        <button type="submit">Search</button>
+    </form>
+
+    <ul>
+        {% for task in tasks %}
+            <li>
+                <p>{{ task.title }}</p>
+                <a href="{% url 'update-task' task.id %}">Edit</a>
+                <form method="POST" action="{% url 'delete-task' task.id %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit">Delete</button>
+                </form>
+            </li>
+        {% empty %}
+            <li>No tasks yet.</li>
+        {% endfor %}
+    </ul>
+</body>
+</html>
